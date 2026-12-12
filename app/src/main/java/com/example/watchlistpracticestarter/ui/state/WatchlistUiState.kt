@@ -2,8 +2,13 @@ package com.example.watchlistpracticestarter.ui.state
 
 import com.example.watchlistpracticestarter.data.model.Asset
 
-sealed interface WatchlistUiState {
-    data object Loading : WatchlistUiState
-    data class Error(val message: String) : WatchlistUiState
-    data class Success(val assets: List<Asset>) : WatchlistUiState
+sealed interface WatchlistContent {
+    data object Loading : WatchlistContent
+    data class Error(val message: String) : WatchlistContent
+    data class Success(val assets: List<Asset>, val searchTerm: String) : WatchlistContent
 }
+
+data class WatchlistUiState(
+    val query: String = "",
+    val content: WatchlistContent = WatchlistContent.Loading
+)
