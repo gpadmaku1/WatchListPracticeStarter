@@ -1,0 +1,41 @@
+// =====================================================================
+//  MOCK TECH EXECUTION ROUND: "Crypto Watchlist"
+//  Time limit: 60 minutes total. Talk out loud the whole time.
+//
+//  Drop this file into a fresh "Empty Activity" Compose project.
+//  Gradle deps you'll want (most come with the template):
+//    androidx.lifecycle:lifecycle-viewmodel-compose
+//    androidx.lifecycle:lifecycle-runtime-compose
+//    org.jetbrains.kotlinx:kotlinx-coroutines-test   (testImplementation)
+//    junit:junit                                      (testImplementation)
+//
+//  Do NOT read ahead. Finish a stage, check it runs, then go to the next.
+//
+//  STAGE 1 (about 15 min): Load and display
+//    - Show a list of assets from AssetRepository.getAssets()
+//      (name, symbol, price formatted as currency).
+//    - Show a loading state while it fetches.
+//    - getAssets() fails sometimes. Show an error state with a Retry button.
+//
+//  STAGE 2 (about 15 min): Search
+//    - Add a text field at the top that filters the list by name OR symbol,
+//      case-insensitive.
+//    - Show an empty state ("No results for 'xyz'") when nothing matches.
+//    - Bonus: debounce the input by 300 ms.
+//
+//  STAGE 3 (about 15 min): Favorites
+//    - Each row has a star. Tapping it calls setFavorite(id, isFavorite).
+//    - Update the UI immediately (optimistic). If the call fails, roll back
+//      the star and show a Snackbar saying it failed.
+//    - Rapid double taps on the same row must not leave the UI in a wrong state.
+//
+//  STAGE 4 (about 10 min): One focused test
+//    - Write ONE ViewModel unit test using runTest and a fake repository.
+//      Suggested: "favorite rolls back when setFavorite fails".
+//
+//  If you have time left: favorites-first sort toggle, or pull to refresh.
+//
+//  Before you finish, say out loud: what you tested, what you'd test next,
+//  and what you'd change with more time.
+// =====================================================================
+
