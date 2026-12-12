@@ -10,5 +10,6 @@ sealed interface WatchlistContent {
 
 data class WatchlistUiState(
     val query: String = "",
-    val content: WatchlistContent = WatchlistContent.Loading
+    val content: WatchlistContent = WatchlistContent.Loading,
+    val message: String? = null
 )

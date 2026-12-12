@@ -13,9 +13,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -31,64 +36,75 @@ fun Watchlist(modifier: Modifier = Modifier) {
         WatchlistViewModel(FakeAssetRepository())
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = viewModel::onQueryChange,
-            label = { Text(text = "Search by name or symbol")},
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(16.dp)
-        )
-        when (val content = state.content) {
-            is WatchlistContent.Error -> {
-                Column (
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxSize())
-                {
-                    Text(text = content.message, color = MaterialTheme.colorScheme.error)
-                    Button(onClick = viewModel::retry, modifier = Modifier.padding(12.dp)) {
-                        Text(text = "Retry")
-                    }
-                }
-            }
-            WatchlistContent.Loading -> {
-                Column (
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-            is WatchlistContent.Success -> {
-                if (content.assets.isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            if(content.searchTerm.isEmpty())
-                                "No assets yet"
-                            else
-                                "No results for '${content.searchTerm}'"
-                        )
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        item {
-                            Text(text = "Watchlist", modifier = Modifier.padding(bottom = 8.dp))
+    state.message?.let { msg ->
+        LaunchedEffect(msg) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.onMessageShown()
+        }
+    }
+    Scaffold(modifier = modifier, snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+        Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = viewModel::onQueryChange,
+                label = { Text(text = "Search by name or symbol")},
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(16.dp)
+            )
+            when (val content = state.content) {
+                is WatchlistContent.Error -> {
+                    Column (
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxSize())
+                    {
+                        Text(text = content.message, color = MaterialTheme.colorScheme.error)
+                        Button(onClick = viewModel::retry, modifier = Modifier.padding(12.dp)) {
+                            Text(text = "Retry")
                         }
-                        items(
-                            items = content.assets,
-                            key = { asset -> asset.id }
-                        ) {asset ->
-                            AssetItem(asset = asset)
+                    }
+                }
+                WatchlistContent.Loading -> {
+                    Column (
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+                is WatchlistContent.Success -> {
+                    if (content.assets.isEmpty()) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                if(content.searchTerm.isEmpty())
+                                    "No assets yet"
+                                else
+                                    "No results for '${content.searchTerm}'"
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            item {
+                                Text(text = "Watchlist", modifier = Modifier.padding(bottom = 8.dp))
+                            }
+                            items(
+                                items = content.assets,
+                                key = { asset -> asset.id }
+                            ) {asset ->
+                                AssetItem(asset = asset, onFavoriteClick = {
+                                    viewModel.onFavoriteClick(asset.id)
+                                })
+                            }
                         }
                     }
                 }

@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -21,7 +24,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 @Composable
-fun AssetItem(asset: Asset, modifier: Modifier = Modifier) {
+fun AssetItem(asset: Asset, onFavoriteClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -51,6 +54,21 @@ fun AssetItem(asset: Asset, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.tertiary
             )
+            IconButton(
+                onClick = onFavoriteClick,
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription =
+                        if (asset.isFavorite)
+                            "Remove ${asset.name} from favorites"
+                        else
+                            "Add ${asset.name} to favorites"
+                }
+            ) {
+                Text(
+                    text = if (asset.isFavorite) "★" else "☆",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
         }
     }
 }
@@ -65,7 +83,8 @@ fun AssetItemPreview() {
                 "Bitcoin",
                 "BTC",
                 BigDecimal("97432.18")
-            )
+            ),
+            onFavoriteClick = {}
         )
     }
 }
